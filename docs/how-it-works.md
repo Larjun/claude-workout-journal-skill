@@ -50,4 +50,4 @@ docs/stylesheets/extra.css     your colours
 .github/workflows/deploy.yml   builds and deploys to GitHub Pages on every push (public site only)
 ```
 
-The site is built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/): searchable, tagged, with light and dark modes in your own colour.
+The site is built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/): searchable, tagged, with light and dark modes in your own colour. The footer links back to this skill's repo.

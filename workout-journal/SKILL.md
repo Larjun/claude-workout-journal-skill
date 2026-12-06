@@ -190,6 +190,7 @@ docs/stylesheets/extra.css     custom colours
 ```
 
 - `mkdocs.yml`: `theme: material` with `navigation.tabs`, `navigation.instant`, `search.suggest`, `toc.follow`; plugins `search` and `tags`; markdown extensions `tables`, `attr_list`, `admonition`, `toc` with permalinks; a palette toggle for system/light/dark using `primary: custom` and `accent: custom`.
+- Footer: set `copyright` in `mkdocs.yml` to `'Kept with the <a href="https://github.com/Larjun/claude-workout-journal-skill">Claude Workout Journal skill</a>'`.
 - Colours: build tints and shades from the athlete's chosen colour for the header, headings, links and table headers, and use its complement only for hover/highlight. Check contrast: bright colours go on dark text, not as body text on white.
 - Workflow: install `"mkdocs<2" mkdocs-material` (MkDocs 2.0 is not compatible with Material), give the job `contents: write`, and deploy to the `gh-pages` branch.
 - Build locally with `mkdocs build --strict` before pushing, and fix any broken links.
