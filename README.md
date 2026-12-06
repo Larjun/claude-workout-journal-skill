@@ -4,16 +4,18 @@ A Claude skill that turns Claude into an honest running and cycling coach, and k
 
 Strava and training apps are encouraging. This skill tells you what went wrong and what to fix next.
 
-**Live example:** [my own journal](https://larjun.github.io/Workout-Journal/) ([repo](https://github.com/Larjun/Workout-Journal)), kept with this skill.
+**Live example:** [my own journal](https://workout.larjun.me/) ([repo](https://github.com/Larjun/Workout-Journal)), kept with this skill.
 
 ## What it does
 
 - **Analyses each run or ride.** Pacing, heart-rate drift, time in zones, cadence and climbs, compared with your previous similar session.
 - **Gives a blunt critique.** A verdict, the one main fix (with the number that proves it), and one instruction for next time. You choose how blunt.
-- **Keeps the journal.** A short entry per session, living "focus" notes per sport (goals, recurring mistakes, what's improving), and weekly reviews that adjust your goals to your recent form.
+- **Keeps the journal.** A short entry per session, living "focus" notes per sport (goals, recurring mistakes, what's improving), and optional weekly reviews that adjust your goals to your recent form.
+- **Tracks your gear (optional).** A gear page for your shoes and bikes: mileage from Strava refreshed after every activity, per-item totals from your journal, shoe replacement limits, and bike fit and maintenance notes.
+- **Reads the context.** Checks terrain and traffic before calling a heart-rate spike a mistake, works out your own splits when the watch's laps don't match, logs fuel and fluids on long rides, and gives calorie estimates as honest ranges.
 - **Saves it.** Commits to your GitHub repo, which builds a searchable [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) site with light and dark modes in your own colour. No repo? You get Markdown to paste wherever you like.
 
-It handles common data quirks: per-leg cadence, GPS pace glitches, watches left running, duplicate workouts, and calorie estimates that apps get wrong.
+It handles common data quirks: cadence reported per leg or per minute, GPS pace glitches, watches left running, duplicate workouts, and calorie estimates that apps get wrong (estimated power on rough roads, heart-rate-based numbers in heat).
 
 ## What you need
 
@@ -30,7 +32,7 @@ Strava's API policy doesn't allow its developer API data to be used in AI applic
 1. Download [`workout-journal.zip`](workout-journal.zip).
 2. Add it to Claude as a custom skill (where skills are managed in your Claude settings).
 
-The zip contains `workout-journal/SKILL.md`, the same file that's in this repo.
+The zip contains `workout-journal/SKILL.md`, the same file that's in this repo. If you installed an earlier version, replace it with the new zip.
 
 ## First run
 
@@ -41,13 +43,15 @@ Say **"Set up my workout journal."** Claude will:
    - Sports to track, heart-rate zones or max HR, weight (optional, only for calories), experience, injuries to watch
    - Current plan and week, goals in your own words, a typical week, equipment, conditions (heat, traffic, terrain)
    - How blunt the feedback should be, anything not to comment on, where to save, a public site or not, a site colour, and whether to backfill past sessions
+   - Whether to track gear, and whether you want weekly reviews on a set day (e.g. every Monday), only when you ask, or not at all
 3. **Confirm, then build.** After you approve the summary, it creates the journal, seeds your goals (provisional until the first weekly review), pushes it, and backfills recent sessions if you asked.
 4. **One manual step:** enable GitHub Pages (Settings → Pages → Deploy from a branch → `gh-pages` / root).
 
 ## Day to day
 
 - After a workout: **"Analyse my latest run"** or **"Check today's ride."**
-- Once a week: **"Review my week."** Goals get checked and adjusted (at most 3 per sport).
+- Weekly reviews, if you want them: either automatically on the day you chose (e.g. with your first message each Monday) or when you say **"Review my week."** Goals get checked and adjusted (at most 3 per sport).
+- Gear: mileage updates itself with each entry. Tell Claude about new shoes, a new bike, a bike fit or soreness after a ride, and it goes on the gear page.
 
 ## Journal structure it creates
 
@@ -59,13 +63,15 @@ docs/focus/running.md          goals, rules, recurring mistakes, what's improvin
 docs/focus/cycling.md          same for cycling, plus bike notes
 docs/sessions/YYYY/            one short entry per session
 docs/weekly/                   weekly reviews
+docs/gear/index.md             shoes and bikes, mileage, fit and maintenance notes (optional)
+hooks/gear.py                  totals distance per shoe and bike at build time (optional)
 docs/stylesheets/extra.css     your colours
 .github/workflows/deploy.yml   builds and deploys to GitHub Pages on every push
 ```
 
 ## Privacy
 
-On free GitHub plans, Pages sites need a public repo, so your training data (heart rate, paces, notes) will be visible to anyone with the link. If that's a problem, keep the journal as Markdown only, or use a private repo without Pages.
+On free GitHub plans, Pages sites need a public repo, so your training data (heart rate, paces, notes) will be visible to anyone with the link. If that's a problem, keep the journal as Markdown only, or use a private repo without Pages. Claude asks before adding body-composition or health details to a public journal.
 
 ## Limits
 

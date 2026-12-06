@@ -1,6 +1,6 @@
 ---
 name: workout-journal
-description: Analyse a run or ride bluntly and keep a Markdown/MkDocs workout journal (session entries, focus notes, weekly reviews), optionally committed to GitHub.
+description: Analyse a run or ride bluntly and keep a Markdown/MkDocs workout journal (session entries, focus notes, gear mileage, weekly reviews), optionally committed to GitHub.
 ---
 
 # Workout journal
@@ -16,6 +16,7 @@ Before analysing anything, read the journal if one exists:
 - `docs/focus/running.md` and `docs/focus/cycling.md` (goals, rules, recurring mistakes, HR zones, preferences)
 - The latest file in `docs/weekly/`
 - The most recent session entries of the same type, for comparison
+- `docs/gear/index.md` (shoes and bikes, mileage, fit notes), if gear tracking is on
 
 If there's no journal yet, run the first-run setup below before analysing anything. Respect any preferences recorded in the focus files (for example, topics the athlete doesn't want commented on).
 
@@ -23,6 +24,7 @@ If there's no journal yet, run the first-run setup below before analysing anythi
 
 In order of preference:
 1. **Strava connector (official Strava MCP)**, if connected: list recent activities, then pull the summary/laps for the session, and streams (HR, cadence, speed, distance, time) at a modest resolution when within-session detail matters (drift, splits, segment detection). This is the route Strava's policy permits for subscribers using their own data for personal use. Don't suggest the Strava developer API for AI analysis: its policy prohibits using API data in AI applications.
+   Also pull the athlete's gear totals (bikes and shoes) after each activity, for the gear page. If an activity has no gear tagged in Strava, say which item you assumed and suggest tagging it.
 2. **Screenshots or exports** the athlete uploads (Runna, Apple Fitness, Garmin, etc.). Read the numbers carefully and say when a value was read off a chart rather than a printed figure.
 3. **Manual numbers** typed by the athlete.
 
@@ -43,13 +45,25 @@ Compute the numbers before writing any critique, and run arithmetic in code when
 - Decoupling: compare first half vs second half average speed and HR. Stable or falling HR with steady output means the ride stayed aerobic.
 - Elapsed vs moving time as a signal of stops and traffic.
 - Organised events and races are context: judge them as events, but flag if event-level effort is becoming the normal pattern.
+- When the laps don't match the athlete's own segments (e.g. "first 10 km to the meeting point, last stretch home"), compute the legs yourself from the streams and say so.
+
+**Context before calling it a mistake**
+- Before labelling a spike a "surge" or "sprint", check terrain and speed: a climb (flyover, bridge) followed by a fast descent is not a sprint.
+- HR spikes from traffic (stop-and-go, holding a position among vehicles) are context, not a training error. Judge effort on open-road and group sections.
+- Don't judge timing in isolation (e.g. "the wrong ride before a race"): check what's planned next, or ask. If the athlete gives context afterwards, update the entry's verdict.
+
+**Fuel and fluids (rides over ~90 min)**
+- Record what was eaten and drunk. Compare with ~30–60 g carbs per hour and ~700 ml of fluid per hour (more in heat). Flag under-fuelling (big hunger afterwards) and under-drinking.
 
 **Data quirks to handle**
-- Strava/Apple run cadence can be per leg: steps per minute = value × 2.
+- Run cadence: check the unit Strava reports. Older data and some sources give per-leg values (steps per minute = value × 2); if the unit is already steps per minute, use it as is.
 - GPS max pace is unreliable. Never use it.
 - Watch left running after the session: exclude trailing low-movement time from averages.
 - The same workout can appear twice (e.g. Strava and Runna both writing to Apple Health). Treat overlapping sessions as one.
-- Calories: running ≈ 1 kcal per kg per km (walking about half); cycling: kJ of work ≈ kcal. Strava often undercounts estimated-power rides (especially mountain bikes on road). HR-only formulas tend to overestimate for less fit athletes.
+- Calories: running ≈ 1 kcal per kg per km (walking about half); cycling: kJ of work ≈ kcal. Give a range, not a single number, and label it an estimate.
+  - Strava's estimated power (no power meter) undercounts on rough roads, entry-level tyres and mountain bikes; add an allowance.
+  - HR-based figures overcount when heat, traffic or caffeine push HR up without extra work.
+  - Never encourage eating back the app's number; on long rides, eat a proper meal instead.
 
 ## 4. Write the critique
 
@@ -101,8 +115,9 @@ Then:
 - Add a row to the session index in `docs/index.md` (newest first) and an entry under `Sessions` in `mkdocs.yml` `nav`.
 - Update the focus file only when something actually changed: goal status, a new or repeated mistake, a clear improvement, a new trend row. Update the "Last updated" date.
 - Update the "Current focus" summary on the home page if goals changed.
+- **Gear (if tracking is on), after every activity:** set the entry's `gear:` field, refresh the Strava mileage table on the gear page with the current totals and its "As of" date, and note shoe replace-at progress. For bikes, log fit changes, maintenance and any soreness the athlete mentions (palms, shoulder, back, knee) so it can be handed to a bike fitter.
 
-**Weekly review** (`docs/weekly/YYYY-Www.md`, ISO week) when the athlete asks, or when the first session of a new week arrives and last week has no review: list sessions, check each active goal (hit / partly / missed, with numbers), summarise the trend, and set at most 3 active goals per sport for next week. Goals should be relative to the athlete's recent normal and adapt to context, not follow a fixed ladder.
+**Weekly review** (`docs/weekly/YYYY-Www.md`, ISO week). Follow the cadence the athlete chose at setup: a fixed day (e.g. with the first message each Monday, catching up any missed weeks), only when asked, or none. Each review lists the sessions, checks each active goal (hit / partly / missed, with numbers), summarises the trend, sets at most 3 active goals per sport for next week, and refreshes the home page's "Current focus". Goals should be relative to the athlete's recent normal and adapt to context, not follow a fixed ladder.
 
 ## 6. Save it
 
@@ -132,23 +147,24 @@ Ask in one or two short rounds (use multiple-choice questions where the interfac
 6. Current plan, if any (e.g. Runna 5K, Garmin Coach, self-coached), and which week they're on.
 7. Main goals, in their own words (e.g. a race, weight loss, aerobic base, VO2 max, ride longer).
 8. Typical week: how many runs/rides and roughly how long.
-9. Equipment worth knowing about (watch model, bike type, e.g. road bike vs mountain bike on road).
+9. Equipment worth knowing about (watch model, bike type, e.g. road bike vs mountain bike on road). Offer gear tracking: a page listing shoes and bikes with mileage from Strava, shoe replacement limits and bike fit notes.
 10. Context that affects data: climate (heat, humidity), terrain, traffic.
 
 **Feedback and journal**
 11. How blunt should feedback be: blunt (default), direct but encouraging, or gentle?
-12. Anything not to comment on (e.g. training time of day, body weight).
+12. Anything not to comment on (e.g. training time of day, body weight). Ask before putting body-composition or health details on a public site.
 13. Where to save: GitHub repo (which one) or Markdown only.
 14. If GitHub: public site via GitHub Pages? Explain that on free GitHub plans the repo and site are public, so training data is visible to anyone with the link.
 15. Site colour: one brand colour (hex or a name). Default to a calm teal if they don't care.
 16. Backfill: should past sessions be added? If Strava is connected, offer the last 2–4 weeks.
+17. Weekly reviews: do they want a regular routine (e.g. a review with the first message each Monday), reviews only when they ask, or no reviews at all (just going with the flow)? Record the answer in the home page or focus files.
 
 ### Step 3: confirm, then build
 - Summarise the answers in a few lines and confirm before creating anything.
 - Seed the focus files from the answers: context, HR zones, rules (e.g. easy-run HR cap derived from zones), preferences and initial goals (at most 3 per sport, relative to what they can do now). Mark goals as provisional until the first weekly review.
 - Create the structure below, build it, commit and push.
 - Backfill if requested: one entry per session, then a first weekly review that sets real goals from the data.
-- Finish with: the site link (once Pages is enabled), the one manual step to enable Pages, and how to use it day to day ("analyse my latest run", "review my week").
+- Finish with: the site link (once Pages is enabled), the one manual step to enable Pages, and how to use it day to day ("analyse my latest run", plus "review my week" if they chose reviews on request).
 
 ## Journal structure
 
@@ -160,10 +176,12 @@ docs/focus/running.md          context, active goals, rules, recurring mistakes,
 docs/focus/cycling.md          same for cycling, plus bike notes
 docs/sessions/YYYY/            session entries
 docs/weekly/                   weekly reviews
+docs/gear/index.md             gear: shoes and bikes, Strava mileage table, fit and maintenance notes (if tracking is on)
+hooks/gear.py                  MkDocs hook: per-gear totals from session front matter (if tracking is on)
 docs/tags.md                   contains <!-- material/tags -->
 docs/stylesheets/extra.css     custom colours
 .github/workflows/deploy.yml   builds with mkdocs and runs `mkdocs gh-deploy --force --strict`
-.gitignore                     site/
+.gitignore                     site/, __pycache__/
 ```
 
 - `mkdocs.yml`: `theme: material` with `navigation.tabs`, `navigation.instant`, `search.suggest`, `toc.follow`; plugins `search` and `tags`; markdown extensions `tables`, `attr_list`, `admonition`, `toc` with permalinks; a palette toggle for system/light/dark using `primary: custom` and `accent: custom`.
@@ -172,3 +190,47 @@ docs/stylesheets/extra.css     custom colours
 - Build locally with `mkdocs build --strict` before pushing, and fix any broken links.
 - Tell the athlete to enable Pages: Settings → Pages → Deploy from a branch → `gh-pages` / root.
 - Only sports the athlete chose get a focus file and a nav section.
+
+### Gear tracking (optional)
+- Each shoe and bike gets a short ID (e.g. `winflo-12`, `naos`) and a section on `docs/gear/index.md` with `{#id}` as its heading anchor. Session entries carry `gear: <id>` (or a list).
+- The gear page has two tables: **Strava mileage** (refreshed from Strava's gear totals after every activity) and **Distance logged in this journal** (a `<!-- gear-totals -->` placeholder filled by the hook below at build time).
+- In `mkdocs.yml`, add a `hooks:` list containing `hooks/gear.py`, and save this as `hooks/gear.py`:
+
+```python
+"""MkDocs hook: replaces <!-- gear-totals --> with per-gear totals built from session front matter."""
+import pathlib, re
+import yaml
+
+PLACEHOLDER = "<!-- gear-totals -->"
+FRONT_MATTER = re.compile(r"^---\n(.*?)\n---", re.S)
+
+def _totals(docs_dir):
+    totals = {}
+    for path in sorted((pathlib.Path(docs_dir) / "sessions").rglob("*.md")):
+        match = FRONT_MATTER.match(path.read_text(encoding="utf-8"))
+        if not match:
+            continue
+        meta = yaml.safe_load(match.group(1)) or {}
+        gear = meta.get("gear")
+        if not gear:
+            continue
+        for gear_id in gear if isinstance(gear, list) else [gear]:
+            e = totals.setdefault(gear_id, {"sessions": 0, "km": 0.0, "first": None, "last": None})
+            e["sessions"] += 1
+            e["km"] += float(meta.get("distance_km") or 0)
+            date = str(meta.get("date", ""))
+            e["first"] = min(filter(None, [e["first"], date]))
+            e["last"] = max(filter(None, [e["last"], date]))
+    return totals
+
+def on_page_markdown(markdown, page, config, files):
+    if PLACEHOLDER not in markdown:
+        return markdown
+    totals = _totals(config["docs_dir"])
+    if not totals:
+        return markdown.replace(PLACEHOLDER, "*No sessions tagged with gear yet.*")
+    rows = ["| Gear | Sessions | Distance | First used | Last used |", "|---|---|---|---|---|"]
+    for gid, t in sorted(totals.items(), key=lambda kv: kv[1]["last"], reverse=True):
+        rows.append(f"| [`{gid}`](#{gid}) | {t['sessions']} | {t['km']:.1f} km | {t['first']} | {t['last']} |")
+    return markdown.replace(PLACEHOLDER, "\n".join(rows))
+```
