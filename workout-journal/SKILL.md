@@ -194,6 +194,7 @@ docs/stylesheets/extra.css     custom colours
 - Workflow: install `"mkdocs<2" mkdocs-material` (MkDocs 2.0 is not compatible with Material), give the job `contents: write`, and deploy to the `gh-pages` branch.
 - Build locally with `mkdocs build --strict` before pushing, and fix any broken links.
 - Tell the athlete to enable Pages: Settings → Pages → Deploy from a branch → `gh-pages` / root.
+- Only sports the athlete chose get a focus file and a nav section.
 
 ### Hosting by privacy choice
 - **Public site:** the GitHub Actions workflow above plus GitHub Pages.
@@ -203,7 +204,6 @@ docs/stylesheets/extra.css     custom colours
   2. Build command `pip install "mkdocs<2" mkdocs-material && mkdocs build`, output directory `site`.
   3. Zero Trust → Access → add a self-hosted application for the site's domain (and its preview subdomains), with a policy that allows only the athlete's email, using one-time PIN login.
   4. Open the site in a private window to confirm it asks for a login.
-- Only sports the athlete chose get a focus file and a nav section.
 
 ### Gear tracking (optional)
 - Each shoe and bike gets a short ID (e.g. `winflo-12`, `naos`) and a section on `docs/gear/index.md` with `{#id}` as its heading anchor. Session entries carry `gear: <id>` (or a list).
