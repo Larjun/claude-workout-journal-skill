@@ -85,6 +85,7 @@ Keep entries short; the value is in the conclusions, not transcripts.
 ---
 date: YYYY-MM-DD
 type: run | ride
+gear: winflo-12   # only if gear tracking is on
 tags: [run, intervals]
 distance_km: 0.0
 avg_hr: 0
