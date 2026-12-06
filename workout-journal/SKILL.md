@@ -155,7 +155,11 @@ Ask in one or two short rounds (use multiple-choice questions where the interfac
 11. How blunt should feedback be: blunt (default), direct but encouraging, or gentle?
 12. Anything not to comment on (e.g. training time of day, body weight). Ask before putting body-composition or health details on a public site.
 13. Where to save: GitHub repo (which one) or Markdown only.
-14. If GitHub: public site via GitHub Pages? Explain that on free GitHub plans the repo and site are public, so training data is visible to anyone with the link.
+14. If GitHub, how private should it be? Offer:
+    - **Public site** (GitHub Pages, free): the repo and site are public, so training data is visible to anyone with the link.
+    - **Private repo, no site** (free): read the entries on github.com or in the GitHub app; only the owner sees them. Optionally run `mkdocs serve` locally for the full site on their own computer.
+    - **Private site** (free, a bit more setup): private repo, site hosted on Cloudflare Pages behind Cloudflare Access (login by email one-time code).
+    - Warn that GitHub Pro can publish Pages from a private repo but the site itself stays public; truly private Pages sites need an organisation on GitHub Enterprise Cloud.
 15. Site colour: one brand colour (hex or a name). Default to a calm teal if they don't care.
 16. Backfill: should past sessions be added? If Strava is connected, offer the last 2–4 weeks.
 17. Weekly reviews: do they want a regular routine (e.g. a review with the first message each Monday), reviews only when they ask, or no reviews at all (just going with the flow)? Record the answer in the home page or focus files.
@@ -163,9 +167,9 @@ Ask in one or two short rounds (use multiple-choice questions where the interfac
 ### Step 3: confirm, then build
 - Summarise the answers in a few lines and confirm before creating anything.
 - Seed the focus files from the answers: context, HR zones, rules (e.g. easy-run HR cap derived from zones), preferences and initial goals (at most 3 per sport, relative to what they can do now). Mark goals as provisional until the first weekly review.
-- Create the structure below, build it, commit and push.
+- Create the structure below, build it, commit and push. The deploy setup depends on the privacy choice (see "Hosting by privacy choice").
 - Backfill if requested: one entry per session, then a first weekly review that sets real goals from the data.
-- Finish with: the site link (once Pages is enabled), the one manual step to enable Pages, and how to use it day to day ("analyse my latest run", plus "review my week" if they chose reviews on request).
+- Finish with: the site link (once hosting is set up) and the manual hosting steps for their choice, and how to use it day to day ("analyse my latest run", plus "review my week" if they chose reviews on request).
 
 ## Journal structure
 
@@ -190,6 +194,15 @@ docs/stylesheets/extra.css     custom colours
 - Workflow: install `"mkdocs<2" mkdocs-material` (MkDocs 2.0 is not compatible with Material), give the job `contents: write`, and deploy to the `gh-pages` branch.
 - Build locally with `mkdocs build --strict` before pushing, and fix any broken links.
 - Tell the athlete to enable Pages: Settings → Pages → Deploy from a branch → `gh-pages` / root.
+
+### Hosting by privacy choice
+- **Public site:** the GitHub Actions workflow above plus GitHub Pages.
+- **Private repo, no site:** make the repo private and leave out `.github/workflows/deploy.yml`. Entries still render on github.com. Keep `mkdocs.yml` so `mkdocs serve` works locally.
+- **Private site (Cloudflare):** make the repo private and leave out the GitHub Pages workflow. Steps for the athlete:
+  1. Cloudflare dashboard → Workers & Pages → create a Pages project connected to the GitHub repo.
+  2. Build command `pip install "mkdocs<2" mkdocs-material && mkdocs build`, output directory `site`.
+  3. Zero Trust → Access → add a self-hosted application for the site's domain (and its preview subdomains), with a policy that allows only the athlete's email, using one-time PIN login.
+  4. Open the site in a private window to confirm it asks for a login.
 - Only sports the athlete chose get a focus file and a nav section.
 
 ### Gear tracking (optional)

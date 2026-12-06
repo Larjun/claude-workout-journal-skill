@@ -42,10 +42,10 @@ Say **"Set up my workout journal."** Claude will:
 2. **Ask a short questionnaire** (one or two rounds):
    - Sports to track, heart-rate zones or max HR, weight (optional, only for calories), experience, injuries to watch
    - Current plan and week, goals in your own words, a typical week, equipment, conditions (heat, traffic, terrain)
-   - How blunt the feedback should be, anything not to comment on, where to save, a public site or not, a site colour, and whether to backfill past sessions
+   - How blunt the feedback should be, anything not to comment on, where to save, how private it should be (see Privacy below), a site colour, and whether to backfill past sessions
    - Whether to track gear, and whether you want weekly reviews on a set day (e.g. every Monday), only when you ask, or not at all
 3. **Confirm, then build.** After you approve the summary, it creates the journal, seeds your goals (provisional until the first weekly review), pushes it, and backfills recent sessions if you asked.
-4. **One manual step:** enable GitHub Pages (Settings → Pages → Deploy from a branch → `gh-pages` / root).
+4. **Hosting:** for a public site, enable GitHub Pages (Settings → Pages → Deploy from a branch → `gh-pages` / root). For a private site, Claude walks you through Cloudflare Pages and Cloudflare Access. A private repo with no site needs nothing extra.
 
 ## Day to day
 
@@ -71,7 +71,18 @@ docs/stylesheets/extra.css     your colours
 
 ## Privacy
 
-On free GitHub plans, Pages sites need a public repo, so your training data (heart rate, paces, notes) will be visible to anyone with the link. If that's a problem, keep the journal as Markdown only, or use a private repo without Pages. Claude asks before adding body-composition or health details to a public journal.
+The journal holds your workout numbers, heart-rate zones, plan, goals, notes on fuel and soreness, and gear if you track it. It never stores GPS tracks, maps, start times or your Strava account details. Claude asks before adding body-composition or health details to a public journal.
+
+At setup you choose how private it is:
+
+| Option | Cost | Who can see it | How you read it |
+|---|---|---|---|
+| **Public site** (GitHub Pages) | Free | Anyone with the link | Your own website |
+| **Private repo, no site** | Free | Only you | On github.com or the GitHub app; or run `mkdocs serve` for the full site on your computer |
+| **Private site** (Cloudflare Pages + Cloudflare Access) | Free for personal use | Only you, after an email login | Your own website, from anywhere |
+| **Markdown only** (no GitHub) | Free | Only you | Entries pasted from chat into wherever you keep notes |
+
+Watch out: GitHub Pro can publish Pages from a private repo, but the site itself is still public. Truly private GitHub Pages sites need an organisation on GitHub Enterprise Cloud.
 
 ## Limits
 
